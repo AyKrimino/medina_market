@@ -84,5 +84,9 @@
   - Vérification: `npm run build` ✅ sans erreur; `npm run lint` (oxlint) ✅ 0 warning
   - Non testé en dev server (volontairement — l'utilisateur lancera `npm run dev`)
 
+- Documentation finale ✅ (2026-12-06)
+  - `web/README.md` (62 l): prérequis, installation backend/frontend, base de données, liste des 12 routes avec params, choix techniques. Sans emoji.
+  - `rapport/rapport.md`: section "## Partie 3 - Application web" ajoutée (architecture, index, sécurité, F1-F6, vérifications, note d'usage backup)
+
 ## Next
-- Rapport final (rapport/rapport.md) + commit
+- (terminé)

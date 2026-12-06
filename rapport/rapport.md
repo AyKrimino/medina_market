@@ -190,3 +190,55 @@ J'ai lancé explain("executionStats") sur trois requêtes représentatives (R1, 
 - R1 : COLLSCAN sur produits, avec un SORT en mémoire. Pour l'instant il n'y a pas d'index sur categorie + prix, donc MongoDB lit tous les documents. Les index seront ajoutés dans la partie 3.
 - R8 : COLLSCAN à cause du regex insensible à la casse. Un index texte serait plus adapté.
 - A2 : COLLSCAN sur commandes. Acceptable pour 10000 documents, mais à optimiser avec un index sur statut + date_commande.
+
+## Partie 3 - Application web
+
+L'application est une API FastAPI connectée à MongoDB avec PyMongo, et un frontend React monté avec Vite. Côté frontend il y a 3 onglets : Catalogue, Client et Admin, gérés avec un simple useState, sans router. Le frontend appelle l'API en relatif (/api/...), Vite proxyfie vers le backend.
+
+### Index créés
+
+J'ai créé les index avec le script web/backend/scripts/create_indexes.py (idempotent, le relancer ne duplique rien) :
+- produits : categorie, prix, tags, actif, pour les filtres du catalogue.
+- produits : index texte sur nom, pour la recherche full-text.
+- commandes : client_id, statut, date_commande, pour l'historique client et le CA mensuel.
+- avis : produit_id, pour les avis d'une fiche produit.
+
+### Sécurité
+
+- La chaîne de connexion MongoDB est dans le fichier .env, jamais dans le code (os.getenv).
+- Validation stricte avec Pydantic sur les corps de requête : 1 à 10 lignes, quantité au minimum 1, modes de paiement limités aux 4 valeurs de la base.
+- Whitelist des query params : chaque route rejette en 400 les clés inconnues et les caractères $ [ ] { }.
+- Toutes les valeurs venues du client passent par {"champ": {"$eq": valeur}}. Aucun opérateur Mongo ($ne, $gt, ...) n'est construit à partir de l'entrée utilisateur.
+- Test d'injection : GET /api/produits?categorie[$ne]=x renvoie 400.
+
+### F1 — Catalogue
+
+Endpoint /api/produits avec pagination (page, limit, max 100), filtres (categorie, prix_min, prix_max, tag, en_stock) et tri (prix_asc, prix_desc, nom_asc, recent).
+
+### F2 — Recherche full-text
+
+Le même endpoint accepte un paramètre q. La recherche passe par $text et le tri par pertinence par $meta textScore, le tri classique est ignoré quand q est présent. q doit faire au moins 2 caractères, sinon 400. Combinable avec les filtres : q=kilim&categorie=Artisanat renvoie bien les produits des deux.
+
+### F3 — Fiche produit et avis
+
+GET /api/produits/{id} retourne le produit complet avec ses caractéristiques, qui changent selon la catégorie, donc le frontend les affiche telles quelles. GET /api/produits/{id}/avis retourne les avis paginés (page, limit max 50), du plus récent au plus ancien.
+
+### F4 — Commande
+
+POST /api/commandes. Les prix sont recalculés depuis la base, jamais pris dans le corps de la requête. Le stock est décrémenté de façon atomique : le filtre conditionnel {"stock": {"$gte": quantite}} est associé à $inc, donc si le filtre ne matche pas il n'y a pas assez de stock et rien n'est modifié, ce qui rend la survente impossible. Si une ligne de la commande échoue, tous les décréments déjà faits sont remis en arbre ($inc en positif), puis le serveur renvoie 409 avec le détail "Stock insuffisant pour ...". Le numéro de commande CMD-YYYY-NNNNNN vient d'un compteur atomique dans la collection counters ($inc à chaque commande).
+
+### F5 — Historique client
+
+GET /api/clients/{id}/commandes avec pagination et filtre statut (6 statuts possibles), trié du plus récent au plus ancien. GET /api/commandes/{numero} retourne la commande complète avec historique_statuts trié par date, pour afficher une frise chronologique.
+
+### F6 — Dashboard
+
+5 endpoints : /api/stats/global, /api/stats/ca-mensuel?annee=YYYY, /api/stats/top-produits, /api/stats/top-vendeurs et /api/stats/note-moyenne. L'onglet Admin du frontend affiche ces chiffres : KPIs en cartes, et les graphiques sont des barres horizontales faites en CSS avec des div, aucune librairie de graphique.
+
+### Vérifications finales
+
+GET /api/stats/ca-mensuel?annee=2025 renvoie 3063 commandes livrées et 1723306.89 DT de CA sur les 12 mois, ce qui est identique à la requête A2 de requetes.js.
+
+### Note d'usage
+
+Les requêtes U1 et U6 modifient les prix et le stock à chaque exécution. Pour une démo fraîche, il faut restaurer le backup mongodump (dossier backup/medina) avec mongorestore.
