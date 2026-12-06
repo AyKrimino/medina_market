@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Query, Request, Depends, HTTPException, status
 from typing import Optional, List, Dict, Any
-from bson import ObjectId
 
 from app.db import produits
 
@@ -15,23 +14,41 @@ TRI_MAP: Dict[str, List] = {
 
 QUERY_KEYS_WHITELIST = {"page", "limit", "categorie", "prix_min", "prix_max", "tag", "en_stock", "tri"}
 
-MONGODB_INJECTION_CHARS = ("$", "[", "]")
+FORBIDDEN_CHARS = ("$", "[", "]", "{", "}")
+
+
+def _has_forbidden_chars(text: str) -> bool:
+    return any(c in text for c in FORBIDDEN_CHARS)
 
 
 def validate_query_keys(request: Request):
-    """Rejette les paramètres de requête inconnus ou contenant des motifs d'injection MongoDB."""
-    for key, value in request.query_params.items():
+    """Rejette les paramètres inconnus ou contenant des motifs d'injection MongoDB.
+
+    Starlette peut parser `categorie[$ne]=x` soit avec la clé `categorie[$ne]`,
+    soit avec la clé `categorie` et une valeur dict. Les deux cas sont rejetés.
+    """
+    for key, value in request.query_params.multi_items():
         if key not in QUERY_KEYS_WHITELIST:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Paramètre inconnu: {key}",
             )
-        for char in MONGODB_INJECTION_CHARS:
-            if char in key or char in value:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Paramètre invalide",
-                )
+        if _has_forbidden_chars(key):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Caractère interdit dans les paramètres",
+            )
+        # Starlette peut parser les crochets en valeur dict pour la clé whitelistée
+        if isinstance(value, dict):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Caractère interdit dans les paramètres",
+            )
+        if _has_forbidden_chars(value):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Caractère interdit dans les paramètres",
+            )
 
 
 def _clean(doc: Dict[str, Any]) -> Dict[str, Any]:
