@@ -1,0 +1,512 @@
+=== EXPLAIN R1 (find + sort) ===
+{
+  explainVersion: '1',
+  queryPlanner: {
+    namespace: 'medina.produits',
+    parsedQuery: {
+      '$and': [
+        {
+          actif: {
+            '$eq': true
+          }
+        },
+        {
+          categorie: {
+            '$eq': 'Artisanat'
+          }
+        }
+      ]
+    },
+    indexFilterSet: false,
+    queryHash: '0ADCABD1',
+    planCacheShapeHash: '0ADCABD1',
+    planCacheKey: '2E4E8E38',
+    optimizationTimeMillis: 0,
+    maxIndexedOrSolutionsReached: false,
+    maxIndexedAndSolutionsReached: false,
+    maxScansToExplodeReached: false,
+    prunedSimilarIndexes: false,
+    winningPlan: {
+      isCached: false,
+      stage: 'SORT',
+      sortPattern: {
+        prix: -1
+      },
+      memLimit: 104857600,
+      limitAmount: 10,
+      type: 'simple',
+      inputStage: {
+        stage: 'COLLSCAN',
+        filter: {
+          '$and': [
+            {
+              actif: {
+                '$eq': true
+              }
+            },
+            {
+              categorie: {
+                '$eq': 'Artisanat'
+              }
+            }
+          ]
+        },
+        nss: 'medina.produits',
+        direction: 'forward'
+      }
+    },
+    rejectedPlans: []
+  },
+  executionStats: {
+    executionSuccess: true,
+    nReturned: 10,
+    executionTimeMillis: 1,
+    totalKeysExamined: 0,
+    totalDocsExamined: 800,
+    executionStages: {
+      isCached: false,
+      stage: 'SORT',
+      nReturned: 10,
+      executionTimeMillisEstimate: 0,
+      works: 812,
+      advanced: 10,
+      needTime: 801,
+      needYield: 0,
+      saveState: 0,
+      restoreState: 0,
+      isEOF: 1,
+      sortPattern: {
+        prix: -1
+      },
+      memLimit: 104857600,
+      limitAmount: 10,
+      type: 'simple',
+      totalDataSizeSorted: 6897,
+      usedDisk: false,
+      spills: 0,
+      spilledRecords: 0,
+      spilledBytes: 0,
+      spilledDataStorageSize: 0,
+      peakTrackedMemBytes: 7398,
+      inputStage: {
+        stage: 'COLLSCAN',
+        filter: {
+          '$and': [
+            {
+              actif: {
+                '$eq': true
+              }
+            },
+            {
+              categorie: {
+                '$eq': 'Artisanat'
+              }
+            }
+          ]
+        },
+        nReturned: 122,
+        executionTimeMillisEstimate: 0,
+        works: 801,
+        advanced: 122,
+        needTime: 678,
+        needYield: 0,
+        saveState: 0,
+        restoreState: 0,
+        isEOF: 1,
+        nss: 'medina.produits',
+        direction: 'forward',
+        docsExamined: 800
+      }
+    }
+  },
+  queryShapeHash: '4368E56B4879F023B81DBF11202068E052F4FC4BF89EEB0BD0DB4AEFA5FEA4B8',
+  command: {
+    find: 'produits',
+    filter: {
+      categorie: 'Artisanat',
+      actif: true
+    },
+    sort: {
+      prix: -1
+    },
+    limit: 10,
+    '$db': 'medina'
+  },
+  serverInfo: {
+    host: 'krimino-omarchy',
+    port: 27017,
+    version: '8.3.9',
+    gitVersion: 'bda20363f116669470fd2e5a2cb7748548747ddb'
+  },
+  serverParameters: {
+    internalQueryFacetBufferSizeBytes: 104857600,
+    internalDocumentSourceGroupMaxMemoryBytes: 104857600,
+    internalQueryMaxBlockingSortMemoryUsageBytes: 104857600,
+    internalDocumentSourceSetWindowFieldsMaxMemoryBytes: 104857600,
+    internalQueryFacetMaxOutputDocSizeBytes: 104857600,
+    internalLookupStageIntermediateDocumentMaxSizeBytes: 104857600,
+    internalQueryProhibitBlockingMergeOnMongoS: 0,
+    internalQueryMaxAddToSetBytes: 104857600,
+    internalQueryFrameworkControl: 'trySbeRestricted',
+    internalQueryPlannerIgnoreIndexWithCollationForRegex: 1
+  },
+  ok: 1
+}
+=== EXPLAIN R8 (regex) ===
+{
+  explainVersion: '1',
+  queryPlanner: {
+    namespace: 'medina.produits',
+    parsedQuery: {
+      nom: {
+        '$regex': 'kilim',
+        '$options': 'i'
+      }
+    },
+    indexFilterSet: false,
+    queryHash: '0A23C567',
+    planCacheShapeHash: '0A23C567',
+    planCacheKey: '8DD6B3A2',
+    optimizationTimeMillis: 0,
+    maxIndexedOrSolutionsReached: false,
+    maxIndexedAndSolutionsReached: false,
+    maxScansToExplodeReached: false,
+    prunedSimilarIndexes: false,
+    winningPlan: {
+      isCached: false,
+      stage: 'COLLSCAN',
+      filter: {
+        nom: {
+          '$regex': 'kilim',
+          '$options': 'i'
+        }
+      },
+      nss: 'medina.produits',
+      direction: 'forward'
+    },
+    rejectedPlans: []
+  },
+  executionStats: {
+    executionSuccess: true,
+    nReturned: 13,
+    executionTimeMillis: 0,
+    totalKeysExamined: 0,
+    totalDocsExamined: 800,
+    executionStages: {
+      isCached: false,
+      stage: 'COLLSCAN',
+      filter: {
+        nom: {
+          '$regex': 'kilim',
+          '$options': 'i'
+        }
+      },
+      nReturned: 13,
+      executionTimeMillisEstimate: 0,
+      works: 801,
+      advanced: 13,
+      needTime: 787,
+      needYield: 0,
+      saveState: 0,
+      restoreState: 0,
+      isEOF: 1,
+      nss: 'medina.produits',
+      direction: 'forward',
+      docsExamined: 800
+    }
+  },
+  queryShapeHash: 'B51D00CE46D4E3ACAB780DAFBCBA68D8D2DD7E49553C269007E3C3DB05F65535',
+  command: {
+    find: 'produits',
+    filter: {
+      nom: {
+        '$regex': 'kilim',
+        '$options': 'i'
+      }
+    },
+    '$db': 'medina'
+  },
+  serverInfo: {
+    host: 'krimino-omarchy',
+    port: 27017,
+    version: '8.3.9',
+    gitVersion: 'bda20363f116669470fd2e5a2cb7748548747ddb'
+  },
+  serverParameters: {
+    internalQueryFacetBufferSizeBytes: 104857600,
+    internalDocumentSourceGroupMaxMemoryBytes: 104857600,
+    internalQueryMaxBlockingSortMemoryUsageBytes: 104857600,
+    internalDocumentSourceSetWindowFieldsMaxMemoryBytes: 104857600,
+    internalQueryFacetMaxOutputDocSizeBytes: 104857600,
+    internalLookupStageIntermediateDocumentMaxSizeBytes: 104857600,
+    internalQueryProhibitBlockingMergeOnMongoS: 0,
+    internalQueryMaxAddToSetBytes: 104857600,
+    internalQueryFrameworkControl: 'trySbeRestricted',
+    internalQueryPlannerIgnoreIndexWithCollationForRegex: 1
+  },
+  ok: 1
+}
+=== EXPLAIN A2 (aggregation) ===
+{
+  explainVersion: '2',
+  queryPlanner: {
+    namespace: 'medina.commandes',
+    parsedQuery: {
+      '$and': [
+        {
+          statut: {
+            '$eq': 'livree'
+          }
+        },
+        {
+          date_commande: {
+            '$lt': ISODate('2026-01-01T00:00:00.000Z')
+          }
+        },
+        {
+          date_commande: {
+            '$gte': ISODate('2025-01-01T00:00:00.000Z')
+          }
+        }
+      ]
+    },
+    indexFilterSet: false,
+    queryHash: 'EB774A8A',
+    planCacheShapeHash: 'EB774A8A',
+    planCacheKey: '7AF66BD7',
+    optimizationTimeMillis: 0,
+    optimizedPipeline: true,
+    maxIndexedOrSolutionsReached: false,
+    maxIndexedAndSolutionsReached: false,
+    maxScansToExplodeReached: false,
+    prunedSimilarIndexes: false,
+    winningPlan: {
+      isCached: false,
+      queryPlan: {
+        stage: 'GROUP',
+        planNodeId: 3,
+        inputStage: {
+          stage: 'COLLSCAN',
+          planNodeId: 1,
+          filter: {
+            '$and': [
+              {
+                statut: {
+                  '$eq': 'livree'
+                }
+              },
+              {
+                date_commande: {
+                  '$lt': ISODate('2026-01-01T00:00:00.000Z')
+                }
+              },
+              {
+                date_commande: {
+                  '$gte': ISODate('2025-01-01T00:00:00.000Z')
+                }
+              }
+            ]
+          },
+          nss: 'medina.commandes',
+          direction: 'forward'
+        }
+      },
+      slotBasedPlan: {
+        slots: '$$RESULT=s11 env: { s6 = TimeZoneDatabase(US/Indiana-Starke...Africa/Casablanca) (timeZoneDB) }',
+        stages: '[3] project [s11 = newBsonObj("_id", s9, "ca", s10)] \n' +
+          '[3] project [s10 = doubleDoubleSumFinalize(s8)] \n' +
+          '[3] group [s9] [s8 = aggDoubleDoubleSum(s4)] spillSlots[s7] mergingExprs[aggMergeDoubleDoubleSums(s7)] \n' +
+          '[3] project [s9 = (\n' +
+          '    let [\n' +
+          '        l8.0 = month(s3, TimeZone(UTC)) \n' +
+          '    ] \n' +
+          '    in \n' +
+          '        if exists(l8.0) \n' +
+          '        then makeOwn(move(l8.0)) \n' +
+          '        elif (typeMatch(s3, 1088) ?: true) \n' +
+          '        then null \n' +
+          '        elif typeMatch(s3, 131712) \n' +
+          '        then Nothing \n' +
+          `        else fail(5157904, "month parameter 'date' must be coercible to date") \n` +
+          '?: null)] \n' +
+          '[1] filter {(traverseF(s5, lambda(l4.0) { ((move(l4.0) == "livree") ?: false) }, false) && traverseF(s3, lambda(l5.0) { ((move(l5.0) < Date(1767225600000)) ?: false) }, false) && traverseF(s3, lambda(l6.0) { ((move(l6.0) >= Date(1735689600000)) ?: false) }, false))} \n' +
+          '[1] scan generic [s1 = record, s2 = recordId] [s3 = date_commande, s4 = montant_total, s5 = statut] @"4cbae827-5376-4e3d-bfbb-4465254dd3e6" '
+      }
+    },
+    rejectedPlans: []
+  },
+  executionStats: {
+    executionSuccess: true,
+    nReturned: 12,
+    executionTimeMillis: 9,
+    totalKeysExamined: 0,
+    totalDocsExamined: 10000,
+    executionStages: {
+      stage: 'project',
+      planNodeId: 3,
+      nReturned: 12,
+      executionTimeMillisEstimate: 2,
+      opens: 1,
+      closes: 1,
+      saveState: 0,
+      restoreState: 0,
+      isEOF: 1,
+      projections: {
+        '11': 'newBsonObj("_id", s9, "ca", s10) '
+      },
+      inputStage: {
+        stage: 'project',
+        planNodeId: 3,
+        nReturned: 12,
+        executionTimeMillisEstimate: 2,
+        opens: 1,
+        closes: 1,
+        saveState: 0,
+        restoreState: 0,
+        isEOF: 1,
+        projections: {
+          '10': 'doubleDoubleSumFinalize(s8) '
+        },
+        inputStage: {
+          stage: 'group',
+          planNodeId: 3,
+          nReturned: 12,
+          executionTimeMillisEstimate: 2,
+          opens: 1,
+          closes: 1,
+          saveState: 0,
+          restoreState: 0,
+          isEOF: 1,
+          groupBySlots: [
+            Long('9')
+          ],
+          expressions: {
+            '8': 'aggDoubleDoubleSum(s4) ',
+            initExprs: {
+              '8': null,
+              mergingExprs: {
+                '7': 'aggMergeDoubleDoubleSums(s7) '
+              }
+            }
+          },
+          usedDisk: false,
+          spills: 0,
+          spilledBytes: 0,
+          spilledRecords: 0,
+          spilledDataStorageSize: 0,
+          peakTrackedMemBytes: 1111,
+          inputStage: {
+            stage: 'project',
+            planNodeId: 3,
+            nReturned: 3063,
+            executionTimeMillisEstimate: 2,
+            opens: 1,
+            closes: 1,
+            saveState: 0,
+            restoreState: 0,
+            isEOF: 1,
+            projections: {
+              '9': '(\n' +
+                '    let [\n' +
+                '        l8.0 = month(s3, TimeZone(UTC)) \n' +
+                '    ] \n' +
+                '    in \n' +
+                '        if exists(l8.0) \n' +
+                '        then makeOwn(move(l8.0)) \n' +
+                '        elif (typeMatch(s3, 1088) ?: true) \n' +
+                '        then null \n' +
+                '        elif typeMatch(s3, 131712) \n' +
+                '        then Nothing \n' +
+                `        else fail(5157904, "month parameter 'date' must be coercible to date") \n` +
+                '?: null) '
+            },
+            inputStage: {
+              stage: 'filter',
+              planNodeId: 1,
+              nReturned: 3063,
+              executionTimeMillisEstimate: 2,
+              opens: 1,
+              closes: 1,
+              saveState: 0,
+              restoreState: 0,
+              isEOF: 1,
+              numTested: 10000,
+              filter: '(traverseF(s5, lambda(l4.0) { ((move(l4.0) == "livree") ?: false) }, false) && traverseF(s3, lambda(l5.0) { ((move(l5.0) < Date(1767225600000)) ?: false) }, false) && traverseF(s3, lambda(l6.0) { ((move(l6.0) >= Date(1735689600000)) ?: false) }, false)) ',
+              inputStage: {
+                stage: 'scan',
+                planNodeId: 1,
+                nReturned: 10000,
+                executionTimeMillisEstimate: 2,
+                opens: 1,
+                closes: 1,
+                saveState: 0,
+                restoreState: 0,
+                isEOF: 1,
+                numReads: 10000,
+                recordSlot: 1,
+                recordIdSlot: 2,
+                scanFieldNames: [
+                  'date_commande',
+                  'montant_total',
+                  'statut'
+                ],
+                scanFieldSlots: [
+                  Long('3'),
+                  Long('4'),
+                  Long('5')
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  queryShapeHash: '9D254F9ABEE166D0FE8BF2B72BD3AE3BDD695624B3EE481AB534A223F91FF6B7',
+  peakTrackedMemBytes: Long('1111'),
+  command: {
+    aggregate: 'commandes',
+    pipeline: [
+      {
+        '$match': {
+          statut: 'livree',
+          date_commande: {
+            '$gte': ISODate('2025-01-01T00:00:00.000Z'),
+            '$lt': ISODate('2026-01-01T00:00:00.000Z')
+          }
+        }
+      },
+      {
+        '$group': {
+          _id: {
+            '$month': '$date_commande'
+          },
+          ca: {
+            '$sum': '$montant_total'
+          }
+        }
+      }
+    ],
+    cursor: {},
+    '$db': 'medina'
+  },
+  serverInfo: {
+    host: 'krimino-omarchy',
+    port: 27017,
+    version: '8.3.9',
+    gitVersion: 'bda20363f116669470fd2e5a2cb7748548747ddb'
+  },
+  serverParameters: {
+    internalQueryFacetBufferSizeBytes: 104857600,
+    internalDocumentSourceGroupMaxMemoryBytes: 104857600,
+    internalQueryMaxBlockingSortMemoryUsageBytes: 104857600,
+    internalDocumentSourceSetWindowFieldsMaxMemoryBytes: 104857600,
+    internalQueryFacetMaxOutputDocSizeBytes: 104857600,
+    internalLookupStageIntermediateDocumentMaxSizeBytes: 104857600,
+    internalQueryProhibitBlockingMergeOnMongoS: 0,
+    internalQueryMaxAddToSetBytes: 104857600,
+    internalQueryFrameworkControl: 'trySbeRestricted',
+    internalQueryPlannerIgnoreIndexWithCollationForRegex: 1
+  },
+  ok: 1
+}
