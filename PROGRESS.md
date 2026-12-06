@@ -72,6 +72,17 @@
     - /api/stats/note-moyenne -> 200: Beauté 3.93 (733), Artisanat 3.90 (760), Maison 3.87 (702), Alimentation 3.86 (898), Mode 3.85 (1315), Électronique 3.80 (592)
     - bonus: /api/stats/top-produits?limit=999 -> 400
 
+- Frontend React (Vite + React + CSS pur) ✅ (vérifié le 2026-12-06)
+  - Scaffold `web/frontend` via `npm create vite -- --template react` + `npm install` (React 19, Vite 8)
+  - `vite.config.js`: proxy `/api` -> http://localhost:8000 (fetch en relatif, pas d'URL codée en dur)
+  - CORS backend: pas de changement, `FRONTEND_URL` non défini dans .env -> défaut `http://localhost:5173` déjà autorisé
+  - Structure: `src/api.js` (helper `get()` + `qs()`, erreurs avec `.status`), `src/App.jsx` (header + 3 onglets en useState, pas de router)
+  - `components/Catalogue.jsx` (130 l): recherche q + catégorie + prix min/max + tag + tri + pagination; clic carte -> panneau détail avec caractéristiques telles quelles + avis paginés (sous-composant `Detail`)
+  - `components/Client.jsx` (86 l): input client_id + "Voir mes commandes", liste numero/date/statut/montant, clic -> frise `historique_statuts` (sous-composant `Timeline`)
+  - `components/Admin.jsx` (100 l): KPIs globaux en cartes + 4 graphiques en barres horizontales CSS (largeur = % du max, aucune lib): CA mensuel 2025 (12 mois), top 5 produits, top 5 vendeurs, note moyenne par catégorie
+  - Chaque composant < 120 lignes; états loading/erreur partout; labels en français
+  - Vérification: `npm run build` ✅ sans erreur; `npm run lint` (oxlint) ✅ 0 warning
+  - Non testé en dev server (volontairement — l'utilisateur lancera `npm run dev`)
+
 ## Next
-- Frontend React (pages: catalogue/recherche F1-F2, détail produit + avis F3, commande F4, historique client F5, dashboard admin F6)
 - Rapport final (rapport/rapport.md) + commit

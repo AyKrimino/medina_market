@@ -1,0 +1,17 @@
+/* Styles globaux minimaux */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  background: #f7f5f0;
+  color: #2b2620;
+}
+
+#root {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
