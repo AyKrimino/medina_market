@@ -51,6 +51,7 @@ F6 Vendor/admin dashboard (monthly CA, top sales, avg rating, at least one chart
 - Never pass user input directly into MongoDB query operators (`$ne`, `$gt`, etc.).
 - Use `{"field": {"$eq": value}}` for equality when input comes from user.
 - Return proper HTTP codes: 400, 404, 409, 500.
+- **Unknown query params must be rejected** (400), not silently ignored. FastAPI ignores unknown params by default — every router must validate against a whitelist and reject keys/values containing `$`, `[`, `]`.
 
 ## Indexes
 - Create via `web/backend/scripts/create_indexes.py` (idempotent).
