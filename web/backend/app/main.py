@@ -23,12 +23,13 @@ app.add_middleware(
 )
 
 # Inclure les routes (vide pour l'instant, rempli plus tard)
-from app.routers import produits, commandes, clients, vendeurs  # noqa: E402
+from app.routers import produits, commandes, clients, vendeurs, stats  # noqa: E402
 
 app.include_router(produits.router)
 app.include_router(commandes.router)
 app.include_router(clients.router)
 app.include_router(vendeurs.router)
+app.include_router(stats.router)
 
 
 @app.get("/health")

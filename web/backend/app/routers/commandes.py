@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import List, Optional, Tuple, Literal
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Path, status
 from pydantic import BaseModel, Field
 from bson import ObjectId, errors as bson_errors
 from pymongo import ReturnDocument
@@ -196,3 +196,28 @@ def passer_commande(cmd: CommandeIn):
         "statut": "en_attente",
         "_id": str(resultat.inserted_id),
     }
+
+
+# ---------- F5 : détail d'une commande ----------
+
+@router.get("/{numero}")
+def detail_commande(numero: str = Path(...)):
+    """Commande complète par son numero. 404 si absente.
+
+    historique_statuts est trié date asc pour l'affichage en frise chronologique.
+    """
+    doc = commandes.find_one({"numero": {"$eq": numero}})
+    if doc is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Commande non trouvée",
+        )
+
+    # Sérialise les ObjectId (le reste est déjà JSON-safe : str, datetime, nombre)
+    doc["_id"] = str(doc["_id"])
+    for ligne in doc.get("lignes", []):
+        if isinstance(ligne.get("produit_id"), ObjectId):
+            ligne["produit_id"] = str(ligne["produit_id"])
+
+    doc.get("historique_statuts", []).sort(key=lambda h: h["date"])
+    return doc

@@ -44,6 +44,34 @@
   - Document inscrit conforme au schéma existant (lignes avec sku/nom/categorie/vendeur_id/prix_unitaire, historique_statuts, paiement, livraison Aramex)
   - Note: un échec 409 consomme quand même un numéro de séquence (généré à l'étape 7 avant le stock) — trous possibles, jamais de doublon
 
+- F5: customer order history + status tracking ✅ (implementé + vérifié le 2026-12-06, uvicorn port 8001)
+  - GET /api/clients/{client_id}/commandes?page&limit&statut dans `clients.py` (whitelist {page, limit, statut}, statut sur liste blanche des 6 statuts, tri date_commande desc, index client_id + statut)
+  - Items: numero, date_commande, statut, montant_total, lignes (nom/quantite/prix_unitaire seulement)
+  - GET /api/commandes/{numero} dans `commandes.py`: document complet, 404 si absent, historique_statuts trié date asc (frise), ObjectId sérialisés en str
+  - Résultats exacts:
+    - /api/clients/C00002/commandes?limit=3 -> 200, total=6, pages=2, items=3
+    - /api/clients/C00002/commandes?statut=livree&limit=3 -> 200, total=3
+    - /api/clients/C99999/commandes -> 404 "Client non trouvé"
+    - /api/clients/C00002/commandes?statut=bidon -> 400 "statut invalide"
+    - bonus: ?foo=1 -> 400 "Paramètre invalide: foo"
+    - /api/commandes/CMD-2024-000001 -> 200 (historique: en_attente -> payee -> expediee -> livree, asc)
+    - /api/commandes/CMD-9999-999999 -> 404 "Commande non trouvée"
+  - Fix: MongoDB interdit `lignes._id:0` en projection d'inclusion -> reshape des lignes en Python + `_id` converti en str
+- F6: vendor/admin dashboard ✅ (nouveau `routers/stats.py` + 2 lignes dans `main.py`, vérifié le 2026-12-06)
+  - GET /api/stats/ca-mensuel?annee (défaut 2025): 12 mois, $match livree + $month, annee validée 2024-2030 sinon 400
+  - GET /api/stats/top-produits?limit (défaut 10, max 50 sinon 400): $unwind + $match sauf annulee + $group + $sort + $limit
+  - GET /api/stats/top-vendeurs?limit (défaut 5): CA par vendeur (prix_unitaire*quantite, sauf annulee) + $lookup vendeurs -> {vendeur_id, boutique, ca, commission}
+  - GET /api/stats/note-moyenne: $lookup avis->produits, $group par categorie -> {categorie, note_moyenne, nb_avis}
+  - GET /api/stats/global: {nb_produits, nb_clients, nb_commandes, ca_total (livrees), panier_moyen, note_moyenne_globale}
+  - Résultats exacts:
+    - /api/stats/global -> 200: nb_produits=800, nb_clients=2000, nb_commandes=10002, ca_total=4008316.22, panier_moyen=588.25, note_moyenne_globale=3.87
+    - /api/stats/ca-mensuel?annee=2025 -> 200: 12 mois, nb total=3063, ca total=1723306.89 — **identique à A2 de requetes.js** (12 mois, 3063 commandes livrées, mêmes CA/mois)
+    - /api/stats/ca-mensuel?annee=1999 -> 400 (aussi annee=abc -> 400)
+    - /api/stats/top-produits?limit=3 -> 200: Dattes Deglet Nour 250 g (75), Savon noir eucalyptus 2 kg (68), Ensemble enfant turquoise (66)
+    - /api/stats/top-vendeurs?limit=5 -> 200: V056 Souk Sousse ca=355779.9 commission=28462.39 en tête
+    - /api/stats/note-moyenne -> 200: Beauté 3.93 (733), Artisanat 3.90 (760), Maison 3.87 (702), Alimentation 3.86 (898), Mode 3.85 (1315), Électronique 3.80 (592)
+    - bonus: /api/stats/top-produits?limit=999 -> 400
+
 ## Next
-- F5: customer order history + status tracking
-- F6: vendor/admin dashboard (monthly CA, top sales, avg rating, chart)
+- Frontend React (pages: catalogue/recherche F1-F2, détail produit + avis F3, commande F4, historique client F5, dashboard admin F6)
+- Rapport final (rapport/rapport.md) + commit
