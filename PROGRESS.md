@@ -78,7 +78,7 @@
   - CORS backend: pas de changement, `FRONTEND_URL` non défini dans .env -> défaut `http://localhost:5173` déjà autorisé
   - Structure: `src/api.js` (helper `get()` + `qs()`, erreurs avec `.status`), `src/App.jsx` (header + 3 onglets en useState, pas de router)
   - `components/Catalogue.jsx` (130 l): recherche q + catégorie + prix min/max + tag + tri + pagination; clic carte -> panneau détail avec caractéristiques telles quelles + avis paginés (sous-composant `Detail`)
-  - `components/Client.jsx` (86 l): input client_id + "Voir mes commandes", liste numero/date/statut/montant, clic -> frise `historique_statuts` (sous-composant `Timeline`)
+  - `components/Client.jsx`: input client_id + "Voir mes commandes", liste numero/date/statut/montant, clic -> frise `historique_statuts` (sous-composant `Timeline`)
   - `components/Admin.jsx` (100 l): KPIs globaux en cartes + 4 graphiques en barres horizontales CSS (largeur = % du max, aucune lib): CA mensuel 2025 (12 mois), top 5 produits, top 5 vendeurs, note moyenne par catégorie
   - Chaque composant < 120 lignes; états loading/erreur partout; labels en français
   - Vérification: `npm run build` ✅ sans erreur; `npm run lint` (oxlint) ✅ 0 warning
@@ -87,6 +87,13 @@
 - Documentation finale ✅ (2026-12-06)
   - `web/README.md` (62 l): prérequis, installation backend/frontend, base de données, liste des 12 routes avec params, choix techniques. Sans emoji.
   - `rapport/rapport.md`: section "## Partie 3 - Application web" ajoutée (architecture, index, sécurité, F1-F6, vérifications, note d'usage backup)
+
+- Panneau "Passer une commande" dans l'onglet Client (F4 côté frontend) ✅ (vérifié 2026-12-07)
+  - `Client.jsx` (195 l, sous-composant `CommandeForm`): recherche produit via /api/produits?q= (clic sur un résultat -> produit_id + nom + prix + stock), input quantité (défaut 1), lignes ajoutées dans une liste avec bouton Retirer, select paiement (4 modes), bouton "Valider la commande"
+  - POST /api/commandes avec {client_id, lignes:[{produit_id, quantite}], paiement_mode} (prix jamais envoyés)
+  - 201 -> affiche numero + montant_total + statut et rafraîchit la liste des commandes; 409 -> détail "Stock insuffisant pour ..."; 404 -> "Client ou produit non trouvé"; 400/422 -> détail de validation (detail de Pydantic formaté)
+  - CSS: classe `.succes` ajoutée à App.css (seul autre fichier touché)
+  - Vérification: `npm run build` OK, `npm run lint` 0 warning, 195 lignes < 200, dev server non lancé
 
 ## Next
 - (terminé)
